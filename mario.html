@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Mario Mini Game</title>
+  <style>
+    body {
+      margin: 0;
+      overflow: hidden;
+      background: linear-gradient(#5c94fc, #c0e8ff);
+      font-family: Arial, sans-serif;
+    }
+
+    #game {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+    }
+
+    #mario {
+      position: absolute;
+      bottom: 50px;
+      left: 50px;
+      width: 50px;
+      height: 50px;
+      background: red;
+      border-radius: 10px;
+    }
+
+    #ground {
+      position: absolute;
+      bottom: 0;
+      width: 100%;
+      height: 50px;
+      background: green;
+    }
+
+    .obstacle {
+      position: absolute;
+      bottom: 50px;
+      width: 40px;
+      height: 40px;
+      background: brown;
+    }
+
+    #score {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      color: #000;
+      font-size: 20px;
+      font-weight: bold;
+    }
+  </style>
+</head>
+<body>
+
+<div id="game">
+  <div id="score">Score: 0</div>
+  <div id="mario"></div>
+  <div id="ground"></div>
+</div>
+
+<script>
+  const mario = document.getElementById("mario");
+  const game = document.getElementById("game");
+  const scoreDisplay = document.getElementById("score");
+
+  let isJumping = false;
+  let gravity = 0.9;
+  let position = 50;
+  let score = 0;
+
+  function jump() {
+    if (isJumping) return;
+    isJumping = true;
+    let count = 0;
+
+    let upInterval = setInterval(() => {
+      if (count === 15) {
+        clearInterval(upInterval);
+
+        let downInterval = setInterval(() => {
+          if (count === 0) {
+            clearInterval(downInterval);
+            isJumping = false;
+          }
+          position -= 5;
+          count--;
+          mario.style.bottom = position + "px";
+        }, 20);
+      }
+
+      position += 5;
+      count++;
+      mario.style.bottom = position + "px";
+    }, 20);
+  }
+
+  document.addEventListener("keydown", (e) => {
+    if (e.code === "Space") {
+      jump();
+    }
+  });
+
+  function createObstacle() {
+    const obstacle = document.createElement("div");
+    obstacle.classList.add("obstacle");
+    game.appendChild(obstacle);
+
+    let obstaclePosition = window.innerWidth;
+    obstacle.style.left = obstaclePosition + "px";
+
+    let timer = setInterval(() => {
+      if (obstaclePosition < -40) {
+        clearInterval(timer);
+        game.removeChild(obstacle);
+        score++;
+        scoreDisplay.innerText = "Score: " + score;
+      }
+
+      if (
+        obstaclePosition > 50 &&
+        obstaclePosition < 100 &&
+        position < 90
+      ) {
+        alert("Game Over! Final Score: " + score);
+        location.reload();
+      }
+
+      obstaclePosition -= 5;
+      obstacle.style.left = obstaclePosition + "px";
+    }, 20);
+
+    setTimeout(createObstacle, Math.random() * 2000 + 1000);
+  }
+
+  createObstacle();
+</script>
+
+</body>
+</html>
